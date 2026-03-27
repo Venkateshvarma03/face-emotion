@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emotion Recognition System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+    <!-- Header -->
+    <header class="glass-effect text-white py-6 px-4 shadow-lg">
+        <div class="container mx-auto">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-smile text-3xl"></i>
+                    <h1 class="text-3xl font-bold">Emotion Recognition System</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm opacity-75">Powered by OpenCV</span>
+                    <i class="fas fa-camera text-xl"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Mode Selection -->
+        <div class="text-center mb-8 fade-in">
+            <h2 class="text-2xl font-semibold text-white mb-6">Choose Detection Mode</h2>
+            <div class="flex justify-center space-x-4">
+                <button id="uploadBtn" class="bg-white text-purple-700 px-6 py-3 rounded-lg font-semibold hover:bg-opacity-90 transition-all duration-300 shadow-lg">
+                    <i class="fas fa-upload mr-2"></i>Upload Image
+                </button>
+                <button id="webcamBtn" class="bg-white text-purple-700 px-6 py-3 rounded-lg font-semibold hover:bg-opacity-90 transition-all duration-300 shadow-lg">
+                    <i class="fas fa-video mr-2"></i>Real-time Detection
+                </button>
+            </div>
+        </div>
+
+        <!-- Upload Section -->
+        <div id="uploadSection" class="hidden fade-in">
+            <div class="bg-white rounded-xl shadow-2xl p-8 max-w-2xl mx-auto">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">
+                    <i class="fas fa-image mr-2 text-purple-600"></i>Upload Image for Analysis
+                </h3>
+                
+                <!-- Upload Area -->
+                <div id="uploadArea" class="border-3 border-dashed border-purple-300 rounded-lg p-8 text-center hover:border-purple-500 transition-colors duration-300 cursor-pointer">
+                    <i class="fas fa-cloud-upload-alt text-6xl text-purple-400 mb-4"></i>
+                    <p class="text-gray-600 mb-2">Drag & drop your image here</p>
+                    <p class="text-sm text-gray-500 mb-4">or</p>
+                    <label for="fileInput" class="bg-purple-600 text-white px-6 py-2 rounded-lg cursor-pointer hover:bg-purple-700 transition-colors duration-300">
+                        Browse Files
+                    </label>
+                    <input type="file" id="fileInput" accept="image/*" class="hidden">
+                    <p class="text-xs text-gray-400 mt-4">Supported formats: JPG, PNG, GIF (Max 16MB)</p>
+                </div>
+
+                <!-- Preview Area -->
+                <div id="previewArea" class="hidden mt-6">
+                    <h4 class="text-lg font-semibold text-gray-700 mb-4">Preview</h4>
+                    <div class="relative">
+                        <img id="previewImage" class="w-full rounded-lg shadow-lg" alt="Preview">
+                        <button id="analyzeBtn" class="absolute bottom-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors duration-300">
+                            <i class="fas fa-search mr-2"></i>Analyze Emotions
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Results Area -->
+                <div id="resultsArea" class="hidden mt-6">
+                    <h4 class="text-lg font-semibold text-gray-700 mb-4">Analysis Results</h4>
+                    <div id="resultImage" class="mb-4"></div>
+                    <div id="emotionResults" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Webcam Section -->
+        <div id="webcamSection" class="hidden fade-in">
+            <div class="bg-white rounded-xl shadow-2xl p-8 max-w-4xl mx-auto">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">
+                    <i class="fas fa-video mr-2 text-purple-600"></i>Real-time Emotion Detection
+                </h3>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Video Feed -->
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-700 mb-3">Camera Feed</h4>
+                        <div class="relative bg-gray-900 rounded-lg overflow-hidden" style="aspect-ratio: 4/3;">
+                            <video id="webcam" class="w-full h-full object-cover" autoplay></video>
+                            <canvas id="overlay" class="absolute top-0 left-0 w-full h-full"></canvas>
+                        </div>
+                        <div class="mt-4 flex justify-center space-x-4">
+                            <button id="startWebcam" class="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors duration-300">
+                                <i class="fas fa-play mr-2"></i>Start Camera
+                            </button>
+                            <button id="stopWebcam" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors duration-300" disabled>
+                                <i class="fas fa-stop mr-2"></i>Stop Camera
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Emotion Stats -->
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-700 mb-3">Detected Emotions</h4>
+                        <div id="webcamResults" class="space-y-3">
+                            <div class="text-center text-gray-500 py-8">
+                                <i class="fas fa-user-circle text-6xl mb-4"></i>
+                                <p>Start camera to begin detection</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Statistics -->
+                        <div class="mt-6 p-4 bg-gray-100 rounded-lg">
+                            <h5 class="font-semibold text-gray-700 mb-2">Statistics</h5>
+                            <div class="grid grid-cols-2 gap-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Faces Detected:</span>
+                                    <span id="faceCount" class="font-semibold">0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">Frame Rate:</span>
+                                    <span id="frameRate" class="font-semibold">0 FPS</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+            <div class="bg-white rounded-lg p-6 text-center">
+                <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-600 mx-auto mb-4"></div>
+                <p class="text-gray-700">Processing...</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass-effect text-white py-6 px-4 mt-12">
+        <div class="container mx-auto text-center">
+            <p class="opacity-75">© 2024 Emotion Recognition System | Built with OpenCV & Flask</p>
+        </div>
+    </footer>
+
+    <script src="static/script.js"></script>
+</body>
+</html>
